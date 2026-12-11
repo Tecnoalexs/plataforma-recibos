@@ -1,0 +1,34 @@
+{% extends "empresa/_base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Hola, {{ usuario.nombre.split()[0] }}</h1><p class="sub">{{ empresa.razon_social }} · RIF {{ empresa.rif }}</p></div>
+  {% if 'admin' in usuario.lista_roles or 'analista' in usuario.lista_roles %}<a class="btn" href="/empresa/nomina/nueva">Cargar nómina</a>{% endif %}
+</div>
+{% if pendientes_firma and 'firmante' in usuario.lista_roles %}
+<div class="alerta info">Tienes {{ pendientes_firma }} lote(s) esperando tu firma. <a href="/empresa/firma">Ir a la bandeja de firma</a></div>
+{% endif %}
+<div class="rejilla">
+  <div class="dato"><div class="valor">{{ trabajadores }}</div><div class="rotulo">Trabajadores activos</div></div>
+  <div class="dato"><div class="valor">{{ enviados }}</div><div class="rotulo">Recibos enviados</div></div>
+  <div class="dato"><div class="valor">{{ pct_confirmado if pct_confirmado is not none else '—' }}{{ '%' if pct_confirmado is not none }}</div><div class="rotulo">Confirmados por el trabajador</div></div>
+  <div class="dato"><div class="valor">S/ {{ cuota.monto }}</div><div class="rotulo">Consumo de {{ mes }} · {{ cuota.trabajadores }} trabajadores</div></div>
+</div>
+<div class="tarjeta">
+  <div class="fila entre"><h2>Últimos lotes</h2><a href="/empresa/lotes" class="peq">Ver todos</a></div>
+  {% if lotes %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>N.º</th><th>Período</th><th>Tipo</th><th>Estado</th><th>Cargado</th></tr></thead>
+    <tbody>
+    {% for l in lotes %}
+      <tr><td><a href="/empresa/lotes/{{ l.id }}">{{ l.numero }}</a></td><td>{{ l.periodo_desde|fecha }} – {{ l.periodo_hasta|fecha }}</td>
+        <td>{{ l.tipo|capitalize }}</td><td>{{ estado(l.estado) }}</td><td class="peq">{{ l.creado_en|fecha_hora }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <p class="sub">Aún no hay lotes. Empieza registrando a tus trabajadores y cargando tu primera nómina.</p>
+    <div class="fila"><a class="btn sec" href="/empresa/trabajadores">Registrar trabajadores</a><a class="btn sec" href="/plantillas/nomina.xlsx">Descargar plantilla de nómina</a></div>
+  {% endif %}
+</div>
+{% endblock %}

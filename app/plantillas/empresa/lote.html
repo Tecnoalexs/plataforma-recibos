@@ -1,0 +1,97 @@
+{% extends "empresa/_base.html" %}
+{% from "_macros.html" import estado, csrf_input %}
+{% block titulo %}Lote {{ lote.numero }}{% endblock %}
+{% block contenido %}
+{% set orden = ['validado', 'generado', 'firmado', 'notificado'] %}
+{% set pos = orden.index(lote.estado) if lote.estado in orden else -1 %}
+<p class="peq"><a href="/empresa/lotes">← Lotes</a></p>
+<div class="encabezado">
+  <div><h1>Lote N.º {{ lote.numero }} {{ estado(lote.estado) }}</h1>
+  <p class="sub">{{ tipos.get(lote.tipo, lote.tipo) }} · {{ lote.periodo_desde|fecha }} al {{ lote.periodo_hasta|fecha }}
+  {% if lote.tasa_bcv %} · Tasa BCV {{ lote.tasa_bcv|dinero }}{% endif %} · {{ lote.archivo_nombre }} · cargado por {{ creador.nombre if creador else '' }}</p></div>
+</div>
+<ol class="pasos">
+  <li class="{{ 'hecho' if pos >= 0 else 'actual' }}"><b>1. Validar</b>{{ 'Sin errores' if pos >= 0 else 'Con errores' }}</li>
+  <li class="{{ 'hecho' if pos >= 1 else ('actual' if pos == 0) }}"><b>2. Generar</b>{{ recibos|length }} borradores</li>
+  <li class="{{ 'hecho' if pos >= 2 else ('actual' if pos == 1) }}"><b>3. Firmar</b>{{ firmante.nombre if firmante else 'Pendiente' }}</li>
+  <li class="{{ 'hecho' if pos >= 3 else ('actual' if pos == 2) }}"><b>4. Notificar</b>{{ 'Enviado' if pos >= 3 else 'Pendiente' }}</li>
+</ol>
+
+{% if lote.estado == 'con_errores' %}
+<div class="tarjeta">
+  <h2>Errores encontrados ({{ errores|length }})</h2>
+  <p class="sub">Corrige el archivo y vuelve a cargarlo. No se generó ningún recibo.</p>
+  <div class="tabla-env"><table><thead><tr><th>Fila</th><th>Cédula</th><th>Error</th></tr></thead><tbody>
+  {% for e in errores %}<tr><td>{{ e.fila if e.fila else '—' }}</td><td class="mono">{{ e.cedula or '' }}</td><td>{{ e.error }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p></p><a class="btn" href="/empresa/nomina/nueva">Cargar archivo corregido</a>
+</div>
+{% endif %}
+
+{% if advertencias %}
+<div class="alerta info"><b>Advertencias:</b>{% for a in advertencias %} fila {{ a.fila }}: {{ a.error }}.{% endfor %}</div>
+{% endif %}
+
+{% if lote.estado != 'con_errores' %}
+<div class="rejilla">
+  <div class="dato"><div class="valor">{{ resumen.trabajadores }}</div><div class="rotulo">Trabajadores</div></div>
+  <div class="dato"><div class="valor">Bs {{ (totales.asig_ves - totales.deduc_ves)|dinero }}</div><div class="rotulo">Neto en bolívares</div></div>
+  <div class="dato"><div class="valor">US$ {{ (totales.asig_usd - totales.deduc_usd)|dinero }}</div><div class="rotulo">Neto en dólares</div></div>
+</div>
+{% endif %}
+
+{% if lote.estado == 'validado' %}
+<div class="tarjeta"><h2>Listo para generar</h2>
+  <p>El archivo no tiene errores. Al generar se crea un recibo en borrador por trabajador para que lo revises antes de firmar.</p>
+  {% if 'admin' in usuario.lista_roles or 'analista' in usuario.lista_roles %}
+  <form method="post" action="/empresa/lotes/{{ lote.id }}/generar">{{ csrf_input(csrf) }}<button class="btn">Generar {{ resumen.trabajadores }} recibos</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if lote.estado == 'generado' %}
+<div class="tarjeta">
+  <h2>Firma del lote</h2>
+  {% if es_firmante %}
+    {% if request.query_params.get('firmar') %}
+      <p>Escribe el código que te enviamos para firmar los {{ recibos|length }} recibos con tu certificado.</p>
+      {% if demo_otp %}<div class="alerta demo">Modo demostración: el código es <b>{{ demo_otp }}</b></div>{% endif %}
+      <form method="post" action="/empresa/lotes/{{ lote.id }}/firmar" class="fila">{{ csrf_input(csrf) }}
+        <input class="otp" type="text" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code">
+        <button class="btn exito">Firmar {{ recibos|length }} recibos</button></form>
+    {% else %}
+      <p>Revisa los borradores. Al firmar, cada recibo queda sellado con tu certificado y un sello de tiempo, y ya no se podrá modificar.</p>
+      <form method="post" action="/empresa/lotes/{{ lote.id }}/solicitar-firma">{{ csrf_input(csrf) }}<button class="btn">Firmar lote</button></form>
+    {% endif %}
+  {% else %}
+    <p class="sub">Esperando al firmante autorizado de la empresa.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if lote.estado == 'firmado' %}
+<div class="tarjeta"><h2>Enviar a los trabajadores</h2>
+  <p>Firmado por {{ firmante.nombre if firmante else '' }} el {{ lote.firmado_en|fecha_hora }}. Cada trabajador recibirá un aviso por WhatsApp y/o correo con el enlace a su recibo.</p>
+  <form method="post" action="/empresa/lotes/{{ lote.id }}/notificar">{{ csrf_input(csrf) }}<button class="btn">Notificar a {{ recibos|length }} trabajadores</button></form>
+</div>
+{% endif %}
+
+{% if recibos %}
+<div class="tarjeta">
+  <h2>Recibos</h2>
+  <div class="tabla-env"><table>
+    <thead><tr><th>Código</th><th>Trabajador</th><th>Cédula</th><th class="num">Neto Bs</th><th class="num">Neto US$</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for r in recibos %}
+    <tr><td class="mono"><a href="/empresa/recibos/{{ r.id }}">{{ r.codigo_verif }}</a></td><td>{{ r.nombres }}</td><td class="mono">{{ r.cedula }}</td>
+      <td class="num">{{ ((r.total_asig_ves|float) - (r.total_deduc_ves|float))|dinero }}</td>
+      <td class="num">{{ ((r.total_asig_usd|float) - (r.total_deduc_usd|float))|dinero }}</td>
+      <td>{{ estado(r.estado) }}{% if r.observacion %} <span class="badge b-notificado">Con observación</span>{% endif %}</td>
+      <td><a class="peq" href="/empresa/recibos/{{ r.id }}/pdf" target="_blank">PDF</a></td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="3">Totales</th><th class="num">{{ (totales.asig_ves - totales.deduc_ves)|dinero }}</th><th class="num">{{ (totales.asig_usd - totales.deduc_usd)|dinero }}</th><th colspan="2"></th></tr></tfoot>
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

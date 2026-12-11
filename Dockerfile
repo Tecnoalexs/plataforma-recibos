@@ -1,11 +1,12 @@
+# Imagen de producción del portal
 FROM python:3.13-slim
-WORKDIR /app
+WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-COPY scripts ./scripts
-ENV APP_ENV=prod DATA_DIR=/data
-RUN useradd -m appuser && mkdir -p /data && chown appuser /data
-USER appuser
+COPY herramientas ./herramientas
+ENV ENTORNO=produccion CARPETA_DATOS=/datos
+RUN useradd -m portal && mkdir -p /datos && chown portal /datos
+USER portal
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+CMD ["uvicorn", "app.principal:aplicacion", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

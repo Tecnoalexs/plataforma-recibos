@@ -1,0 +1,25 @@
+{% extends "empresa/_acceso.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Registrar empresa{% endblock %}
+{% block formulario %}
+<h2>Registra tu empresa</h2>
+<p class="sub">Tu usuario será administrador, analista y firmante. Luego puedes invitar a tu equipo.</p>
+<form method="post" action="/registro">
+  {{ csrf_input(csrf) }}
+  <h3>Empresa</h3>
+  <div class="campo"><label for="rif">RIF</label><input id="rif" type="text" name="rif" placeholder="J-12345678-9" value="{{ datos.rif or '' }}" required></div>
+  <div class="campo"><label for="razon_social">Razón social</label><input id="razon_social" type="text" name="razon_social" value="{{ datos.razon_social or '' }}" required></div>
+  <div class="campo"><label for="direccion">Dirección fiscal</label><input id="direccion" type="text" name="direccion" value="{{ datos.direccion or '' }}"></div>
+  <div class="campo"><label for="plan">Plan de línea base</label>
+    <select id="plan" name="plan" required>
+      {% for p in planes %}<option value="{{ p.clave }}" {{ 'selected' if datos.plan == p.clave }}>{{ p.nombre }} · {{ p.desde }}{{ '–' ~ p.hasta if p.hasta else ' o más' }} trabajadores · S/ {{ p.tarifa }} por trabajador</option>{% endfor %}
+    </select></div>
+  <h3>Tu usuario</h3>
+  <div class="campo"><label for="nombre">Nombre y apellido</label><input id="nombre" type="text" name="nombre" value="{{ datos.nombre or '' }}" required></div>
+  <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" value="{{ datos.correo or '' }}" required></div>
+  <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" minlength="10" required autocomplete="new-password">
+    <div class="ayuda">Al menos 10 caracteres, con letras y números.</div></div>
+  <button class="btn grande">Registrar empresa</button>
+</form>
+{% endblock %}
+{% block bajo %}<p class="peq centrado">¿Ya tienes cuenta? <a href="/ingresar">Inicia sesión</a></p>{% endblock %}

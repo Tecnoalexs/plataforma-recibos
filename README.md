@@ -6,6 +6,10 @@ Portal web para que las empresas venezolanas generen, firmen electrónicamente, 
 
 `ReciboVE` es un nombre provisional.
 
+## El código está en español
+
+Carpetas, archivos, funciones, variables, columnas de la base de datos, pruebas y comentarios están en español. Lo único en inglés son las palabras propias de Python (`def`, `class`, `return`, `import`…), de SQL (`SELECT`, `WHERE`…) y los nombres de las bibliotecas que se usan (Starlette, Jinja2, openpyxl, reportlab). La [guía del código](documentacion/GUIA_DEL_CODIGO.md) explica cada parte y trae un glosario de esos términos.
+
 ## Qué hace
 
 | Portal | Funciones |
@@ -21,8 +25,8 @@ Requiere Python 3.12 o superior.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m scripts.demo --completo     # empresa ficticia, 25 trabajadores y un lote firmado
-uvicorn app.main:app --reload
+python -m herramientas.demo --completo   # empresa ficticia, 25 trabajadores y un lote firmado
+uvicorn app.principal:aplicacion --reload
 ```
 
 Abre <http://localhost:8000>.
@@ -33,7 +37,7 @@ Abre <http://localhost:8000>.
 | Analista | `nomina@demo.ve` | `Demo2026segura` | analista |
 | Firmante | `firma@demo.ve` | `Demo2026segura` | firmante, administrador |
 
-En modo demostración (`APP_ENV=dev`) los códigos OTP aparecen en pantalla y todos los mensajes se ven en <http://localhost:8000/dev/bandeja>. Para probar el portal del trabajador, entra en `/t/acceso` con una cédula de la lista de trabajadores. El archivo `data/ejemplos/nomina-demo.xlsx` sirve para cargar un lote nuevo.
+En modo demostración (`ENTORNO=desarrollo`) los códigos OTP aparecen en pantalla y todos los mensajes se ven en <http://localhost:8000/demo/bandeja>. Para probar el portal del trabajador, entra en `/t/acceso` con una cédula de la lista de trabajadores. El archivo `datos/ejemplos/nomina-demo.xlsx` sirve para cargar un lote nuevo.
 
 ## Flujo de un lote
 
@@ -49,30 +53,33 @@ Un recibo firmado nunca se edita: se **anula** con motivo y el siguiente lote de
 
 ```
 app/
-  main.py               # aplicación Starlette, middleware de sesión y cabeceras de seguridad
-  config.py             # variables de entorno
-  db.py                 # acceso a datos; Tenant obliga a filtrar por empresa_id
-  schema.sql            # esquema (SQLite en el prototipo)
-  security.py           # contraseñas (scrypt), OTP, CSRF, bitácoras encadenadas por hash
-  web.py                # plantillas, permisos por rol, utilidades de rutas
-  routes/               # empresa.py, trabajador.py, publico.py
-  services/
+  principal.py          # punto de entrada: crea la aplicación, la sesión y las cabeceras de seguridad
+  configuracion.py      # valores leídos de variables de entorno
+  bd.py                 # base de datos; FiltroEmpresa obliga a filtrar por empresa_id
+  esquema.sql           # tablas (SQLite en el prototipo)
+  seguridad.py          # contraseñas (scrypt), códigos OTP, CSRF, bitácoras encadenadas por hash
+  comun.py              # plantillas, permisos por rol y utilidades de las rutas
+  rutas/                # pantallas: empresa.py, trabajador.py, publico.py
+  servicios/
     nomina.py           # lectura y validación de Excel/CSV, cédula, RIF, montos
     pdf.py              # PDF del recibo con QR de verificación
     firma.py            # interfaz ProveedorFirma + PSCSimulado + esqueleto del PSC acreditado
     recibos.py          # ciclo de vida: generar, firmar, notificar, confirmar, anular, verificar
     facturacion.py      # planes de línea base, tarifa por trabajador y regla anti-salto
     notificaciones.py   # WhatsApp y correo (bandeja en desarrollo)
-  templates/, static/
-scripts/demo.py         # datos de demostración
-tests/                  # 26 pruebas: unidad + flujo completo + aislamiento entre empresas
-docs/ARQUITECTURA.md    # decisiones y camino a producción
+  plantillas/           # HTML de cada pantalla (Jinja2)
+  estaticos/            # estilos.css
+herramientas/demo.py    # datos de demostración
+pruebas/                # 26 pruebas: unidad + flujo completo + aislamiento entre empresas
+documentacion/
+  GUIA_DEL_CODIGO.md    # explicación del código, paso a paso
+  ARQUITECTURA.md       # decisiones y camino a producción
 ```
 
 ## Pruebas
 
 ```bash
-pytest -q
+pytest -q          # las pruebas están en pruebas/prueba_*.py
 ```
 
 Cubren: tabla de precios del plan de negocio y que la cuota nunca baje al subir de trabajadores, validación de nómina, firma y detección de documentos alterados, flujo completo de punta a punta, que una empresa no pueda ver datos de otra, CSRF, límite de intentos de OTP y permisos por rol.
@@ -81,10 +88,10 @@ Cubren: tabla de precios del plan de negocio y que la cuota nunca baje al subir 
 
 | Variable | Por defecto | Uso |
 | --- | --- | --- |
-| `APP_ENV` | `dev` | `dev` muestra los OTP y la bandeja de mensajes; `prod` los oculta y activa cookies seguras y HSTS |
-| `SECRET_KEY` | (de desarrollo) | Firma de la sesión y de los OTP. **Obligatorio cambiarla en producción** |
-| `DATA_DIR` | `./data` | Base de datos, PDF y llaves del PSC simulado |
-| `BASE_URL` | `http://localhost:8000` | URL usada en el QR y en los enlaces a los trabajadores |
+| `ENTORNO` | `desarrollo` | `desarrollo` muestra los OTP y la bandeja de mensajes; `produccion` los oculta y activa cookies seguras y HSTS |
+| `CLAVE_SECRETA` | (de desarrollo) | Firma de la sesión y de los OTP. **Obligatorio cambiarla en producción** |
+| `CARPETA_DATOS` | `./datos` | Base de datos, PDF y llaves del PSC simulado |
+| `URL_BASE` | `http://localhost:8000` | URL usada en el QR y en los enlaces a los trabajadores |
 | `PROVEEDOR_FIRMA` | `simulado` | `simulado` o `procert` (conector pendiente del contrato) |
 
 ## Qué falta para producción
@@ -93,11 +100,11 @@ Cubren: tabla de precios del plan de negocio y que la cuota nunca baje al subir 
 | --- | --- | --- |
 | Firma | `PSCSimulado`: ECDSA con AC propia, firma separada del PDF | PSC acreditado ante SUSCERTE (PROCERT) por API de firma remota; firma **PAdES-B-LT embebida** en el PDF (servicio Java + EU DSS) |
 | Sello de tiempo | TSA simulada | TSA del PSC (RFC 3161) |
-| Base de datos | SQLite + filtro `empresa_id` en la aplicación | PostgreSQL 16 en RDS con Row-Level Security |
+| Base de datos | SQLite + filtro `empresa_id` en la aplicación (`FiltroEmpresa`) | PostgreSQL 16 en RDS con Row-Level Security |
 | Archivos | Disco local, solo lectura | S3 con Object Lock (WORM) 10 años |
 | Procesos de lote | En el mismo proceso | Colas SQS + workers |
 | Mensajes | Bandeja de demostración | Meta WhatsApp Business API (plantillas aprobadas) + Amazon SES |
 | Contraseñas | scrypt | Argon2id |
-| Infraestructura | `uvicorn` | Docker en ECS Fargate, Terraform, CloudFront + WAF |
+| Infraestructura | `uvicorn` local | Docker en ECS Fargate, Terraform, CloudFront + WAF |
 
 Antes de salir a producción: opinión legal laboral venezolana sobre el recibo electrónico, contrato con el PSC, prueba de penetración externa y revisión de sanciones OFAC de cada cliente.

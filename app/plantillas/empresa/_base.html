@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mensajes_flash %}
+{% block cuerpo %}
+{% set ruta = request.url.path %}
+<div class="app">
+  <aside class="lateral">
+    <div class="marca"><span class="logo">RV</span> ReciboVE</div>
+    <nav>
+      <div class="seccion">{{ empresa.razon_social }}</div>
+      <a href="/empresa" class="{{ 'activo' if ruta == '/empresa' }}">Inicio</a>
+      {% if 'admin' in usuario.lista_roles or 'analista' in usuario.lista_roles %}
+      <a href="/empresa/trabajadores" class="{{ 'activo' if ruta.startswith('/empresa/trabajadores') }}">Trabajadores</a>
+      <a href="/empresa/nomina/nueva" class="{{ 'activo' if ruta.startswith('/empresa/nomina') }}">Cargar nómina</a>
+      {% endif %}
+      <a href="/empresa/lotes" class="{{ 'activo' if ruta.startswith('/empresa/lotes') or ruta.startswith('/empresa/recibos') }}">Lotes y recibos</a>
+      {% if 'firmante' in usuario.lista_roles %}
+      <a href="/empresa/firma" class="{{ 'activo' if ruta.startswith('/empresa/firma') }}">Bandeja de firma</a>
+      {% endif %}
+      {% if 'admin' in usuario.lista_roles or 'analista' in usuario.lista_roles %}
+      <a href="/empresa/reportes" class="{{ 'activo' if ruta.startswith('/empresa/reportes') }}">Cumplimiento</a>
+      {% endif %}
+      {% if 'admin' in usuario.lista_roles %}
+      <div class="seccion">Administración</div>
+      <a href="/empresa/usuarios" class="{{ 'activo' if ruta.startswith('/empresa/usuarios') }}">Usuarios</a>
+      <a href="/empresa/facturacion" class="{{ 'activo' if ruta.startswith('/empresa/facturacion') }}">Plan y consumo</a>
+      {% endif %}
+    </nav>
+    <div class="pie">
+      {{ usuario.nombre }}<br>
+      <a href="/salir">Cerrar sesión</a>
+      {% if MODO_DEMO %}<br><a href="/demo/bandeja">Bandeja de mensajes (demo)</a>{% endif %}
+    </div>
+  </aside>
+  <main class="principal">
+    {{ mensajes_flash(mensajes) }}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
