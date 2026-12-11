@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Bandeja de mensajes (demo){% endblock %}
+{% block cuerpo %}
+<div class="seccion-pub">
+<h1>Bandeja de mensajes (solo demostración)</h1>
+<p class="sub">Aquí aparecen los WhatsApp y correos que en producción saldrían por Meta y Amazon SES.</p>
+<div class="tarjeta"><table><thead><tr><th>Fecha</th><th>Canal</th><th>Destino</th><th>Asunto</th><th>Mensaje</th></tr></thead><tbody>
+{% for m in mensajes %}<tr><td class="peq">{{ m.creado_en|fecha_hora }}</td><td>{{ m.canal }}</td><td class="mono">{{ m.destino }}</td><td>{{ m.asunto }}</td><td>{{ m.cuerpo|urlize }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mensajes_flash %}
+{% block cuerpo %}
+<div class="movil">
+  <header><b>Mis recibos de pago</b>{% if request.session.get('t_cedula') %}<a href="/t/salir">Salir</a>{% endif %}</header>
+  <main>
+    {{ mensajes_flash(mensajes) }}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

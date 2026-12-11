@@ -1,0 +1,44 @@
+{% extends "trabajador/_base.html" %}
+{% from "_macros.html" import estado, csrf_input %}
+{% block titulo %}Recibo{% endblock %}
+{% block contenido %}
+<p class="peq"><a href="/t/recibos">← Mis recibos</a></p>
+<div class="fila entre"><h1>Recibo de pago</h1>{{ estado(r.estado) }}</div>
+<p class="sub">{{ r.razon_social }} · {{ r.periodo_desde|fecha }} al {{ r.periodo_hasta|fecha }} · {{ r.tipo|capitalize }}</p>
+{% if r.estado == 'anulado' %}<div class="alerta error">Este recibo fue anulado por la empresa. {% if reemplazo %}<a href="/t/recibos/{{ reemplazo.id }}">Ver el recibo que lo reemplaza</a>{% endif %}</div>{% endif %}
+<div class="tarjeta">
+  <div class="peq">Neto a pagar</div>
+  <div class="monto-grande">Bs {{ ((r.total_asig_ves|float) - (r.total_deduc_ves|float))|dinero }}</div>
+  {% if (r.total_asig_usd|float) > 0 %}<div class="monto-grande">US$ {{ ((r.total_asig_usd|float) - (r.total_deduc_usd|float))|dinero }}</div>{% endif %}
+  {% if r.tasa_bcv %}<div class="peq">Tasa BCV aplicada: {{ r.tasa_bcv|dinero }} Bs por US$</div>{% endif %}
+</div>
+<table><tbody>
+{% for l in lineas %}<tr><td>{{ l.descripcion }}</td><td class="num">{{ '−' if l.tipo == 'deduccion' }}{{ 'US$' if l.moneda == 'USD' else 'Bs' }} {{ l.monto|dinero }}</td></tr>{% endfor %}
+</tbody></table>
+<p></p>
+<a class="btn sec grande" href="/t/recibos/{{ r.id }}/pdf">Descargar PDF firmado</a>
+<p></p>
+{% if r.estado in ('notificado', 'entregado') %}
+<div class="tarjeta">
+  {% if pidio_codigo %}
+    <h2>Confirma con tu código</h2>
+    <p class="sub">{% if destinos %}Lo enviamos a {{ destinos|join(' y ') }}.{% endif %}</p>
+    {% if demo_otp %}<div class="alerta demo">Modo demostración: el código es <b>{{ demo_otp }}</b></div>{% endif %}
+    <form method="post" action="/t/recibos/{{ r.id }}/confirmar">{{ csrf_input(csrf) }}
+      <div class="campo"><input class="otp" type="text" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code" aria-label="Código de 6 dígitos"></div>
+      <button class="btn exito grande">Confirmar recepción</button>
+    </form>
+  {% else %}
+    <h2>¿Recibiste este recibo?</h2>
+    <p class="sub">Confirmar que lo recibiste no significa que estés de acuerdo con los montos. Si ves algún error, escríbelo abajo y llegará a Recursos Humanos.</p>
+    <form method="post" action="/t/recibos/{{ r.id }}/solicitar-confirmacion">{{ csrf_input(csrf) }}
+      <div class="campo"><label for="observacion">Observación (opcional)</label><textarea id="observacion" name="observacion" rows="2" maxlength="500" placeholder="Ej.: falta el bono de transporte"></textarea></div>
+      <button class="btn grande">Confirmar que lo recibí</button>
+    </form>
+  {% endif %}
+</div>
+{% elif r.estado == 'confirmado' %}
+<div class="alerta ok">Confirmaste la recepción el {{ r.confirmado_en|fecha_hora }}.{% if r.observacion %} Tu observación: “{{ r.observacion }}”.{% endif %}</div>
+{% endif %}
+<p class="peq centrado">Código de verificación: <span class="mono">{{ r.codigo_verif }}</span> · <a href="/verificar/{{ r.codigo_verif }}">Verificar autenticidad</a></p>
+{% endblock %}

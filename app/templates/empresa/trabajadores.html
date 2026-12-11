@@ -1,0 +1,48 @@
+{% extends "empresa/_base.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Trabajadores{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Trabajadores</h1><p class="sub">{{ lista|length }} registrado(s). Cada uno recibe sus recibos por WhatsApp o correo.</p></div>
+  <form method="get" class="fila"><input type="search" name="q" value="{{ q }}" placeholder="Buscar por cédula, nombre o cargo"><button class="btn sec">Buscar</button></form>
+</div>
+<div class="dos">
+  <div class="tarjeta">
+    <h2>Agregar trabajador</h2>
+    <form method="post" action="/app/trabajadores">
+      {{ csrf_input(csrf) }}
+      <div class="columnas">
+        <div class="campo"><label for="cedula">Cédula</label><input id="cedula" type="text" name="cedula" placeholder="V-12345678" required></div>
+        <div class="campo"><label for="nombres">Nombres y apellidos</label><input id="nombres" type="text" name="nombres" required></div>
+        <div class="campo"><label for="cargo">Cargo</label><input id="cargo" type="text" name="cargo"></div>
+        <div class="campo"><label for="fecha_ingreso">Fecha de ingreso</label><input id="fecha_ingreso" type="date" name="fecha_ingreso"></div>
+        <div class="campo"><label for="whatsapp">WhatsApp</label><input id="whatsapp" type="tel" name="whatsapp" placeholder="0414 1234567"></div>
+        <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo"></div>
+      </div>
+      <button class="btn">Agregar</button>
+    </form>
+  </div>
+  <div class="tarjeta">
+    <h2>Importar desde Excel</h2>
+    <p class="sub">Carga muchos trabajadores a la vez. Si la cédula ya existe, se actualizan sus datos.</p>
+    <form method="post" action="/app/trabajadores/importar" enctype="multipart/form-data">
+      {{ csrf_input(csrf) }}
+      <div class="campo"><input type="file" name="archivo" accept=".xlsx,.csv" required></div>
+      <div class="fila"><button class="btn">Importar</button><a href="/plantillas/trabajadores.xlsx">Descargar plantilla</a></div>
+    </form>
+  </div>
+</div>
+<div class="tarjeta">
+  {% if lista %}
+  <div class="tabla-env"><table>
+    <thead><tr><th>Cédula</th><th>Nombre</th><th>Cargo</th><th>Ingreso</th><th>Contacto</th><th class="num">Recibos</th></tr></thead>
+    <tbody>
+    {% for t in lista %}
+      <tr><td class="mono">{{ t.cedula }}</td><td><a href="/app/trabajadores/{{ t.id }}">{{ t.nombres }}</a>{% if t.fecha_egreso %} <span class="badge b-anulado">Egresado</span>{% endif %}</td>
+        <td>{{ t.cargo or '' }}</td><td>{{ t.fecha_ingreso|fecha }}</td>
+        <td class="peq">{{ t.whatsapp or '' }}{% if t.whatsapp and t.correo %}<br>{% endif %}{{ t.correo or '' }}</td><td class="num">{{ t.recibos }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="sub">No hay trabajadores{{ ' que coincidan con la búsqueda' if q }}.</p>{% endif %}
+</div>
+{% endblock %}

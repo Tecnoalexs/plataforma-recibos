@@ -1,0 +1,13 @@
+{% extends "trabajador/_base.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Código{% endblock %}
+{% block contenido %}
+<h1>Escribe tu código</h1>
+<p class="sub">{% if destinos %}Lo enviamos a {{ destinos|join(' y ') }}.{% else %}Si tu cédula está registrada, recibirás un código en unos segundos.{% endif %} Vence en 5 minutos.</p>
+{% if demo_otp %}<div class="alerta demo">Modo demostración: el código es <b>{{ demo_otp }}</b></div>{% endif %}
+<form method="post" action="/t/codigo">{{ csrf_input(csrf) }}
+  <div class="campo"><input class="otp" type="text" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code" aria-label="Código de 6 dígitos"></div>
+  <button class="btn grande">Entrar</button>
+</form>
+<p class="peq centrado"><a href="/t/acceso">Pedir otro código</a></p>
+{% endblock %}

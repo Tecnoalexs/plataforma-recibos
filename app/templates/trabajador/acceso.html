@@ -1,0 +1,12 @@
+{% extends "trabajador/_base.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Acceso{% endblock %}
+{% block contenido %}
+<h1>Consulta tus recibos</h1>
+<p class="sub">Escribe tu cédula. Te enviaremos un código por WhatsApp o correo al contacto que registró tu empresa.</p>
+<form method="post" action="/t/acceso">{{ csrf_input(csrf) }}
+  <div class="campo"><label for="cedula">Cédula de identidad</label><input id="cedula" type="text" name="cedula" placeholder="V-12345678" required autofocus inputmode="text"></div>
+  <button class="btn grande">Recibir código</button>
+</form>
+<p class="peq centrado">No necesitas contraseña. Si tus datos de contacto cambiaron, avisa a Recursos Humanos.</p>
+{% endblock %}

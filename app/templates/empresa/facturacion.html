@@ -1,0 +1,23 @@
+{% extends "empresa/_base.html" %}
+{% block titulo %}Plan y consumo{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Plan y consumo</h1><p class="sub">Se cobra por trabajador con al menos un recibo firmado en el mes, sin importar cuántos recibos tenga.</p></div>
+<form method="get" class="fila"><input type="text" name="mes" value="{{ mes }}" placeholder="AAAA-MM" size="8"><button class="btn sec">Ver mes</button></form></div>
+<div class="rejilla">
+  <div class="dato"><div class="valor">{{ cuota.trabajadores }}</div><div class="rotulo">Trabajadores procesados en {{ mes }}</div></div>
+  <div class="dato"><div class="valor">{{ cuota.plan.nombre }}</div><div class="rotulo">Plan aplicado (contratado: {{ plan_contratado.nombre }})</div></div>
+  <div class="dato"><div class="valor">S/ {{ cuota.monto }}</div><div class="rotulo">Prefactura del mes</div></div>
+  <div class="dato"><div class="valor">S/ {{ cuota.precio_efectivo }}</div><div class="rotulo">Precio efectivo por trabajador</div></div>
+</div>
+<div class="alerta info">{{ cuota.detalle }}{% if cuota.anti_salto %} · Se aplicó la regla anti-salto: pagas la cuota del plan siguiente porque es menor.{% endif %}</div>
+<div class="dos">
+<div class="tarjeta"><h2>Planes</h2>
+<table><thead><tr><th>Plan</th><th>Trabajadores</th><th class="num">S/ por trabajador</th><th class="num">Cuota mínima</th></tr></thead><tbody>
+{% for p in planes %}<tr {% if p.clave == cuota.plan.clave %}class="b-firmado"{% endif %}><td><b>{{ p.nombre }}</b></td><td>{{ p.desde }}{{ '–' ~ p.hasta if p.hasta else ' o más' }}</td><td class="num">{{ p.tarifa }}</td><td class="num">{{ p.minimo }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="tarjeta"><h2>Historial</h2>
+{% if historial %}<table><thead><tr><th>Mes</th><th class="num">Trabajadores</th><th>Plan</th><th class="num">Monto S/</th></tr></thead><tbody>
+{% for h in historial %}<tr><td>{{ h.mes }}</td><td class="num">{{ h.n }}</td><td>{{ h.cuota.plan.nombre }}</td><td class="num">{{ h.cuota.monto }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="peq">Sin consumo todavía.</p>{% endif %}</div>
+</div>
+{% endblock %}

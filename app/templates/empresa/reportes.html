@@ -1,0 +1,22 @@
+{% extends "empresa/_base.html" %}
+{% block titulo %}Cumplimiento{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Cumplimiento</h1><p class="sub">Cuántos trabajadores confirmaron recibir su recibo, por lote.</p></div></div>
+<div class="tarjeta">
+{% if por_lote %}
+<div class="tabla-env"><table><thead><tr><th>Lote</th><th>Período</th><th class="num">Recibos</th><th class="num">Confirmados</th><th class="num">% confirmado</th><th class="num">Pendientes</th><th class="num">Con observación</th><th class="num">Anulados</th></tr></thead><tbody>
+{% for l in por_lote %}
+{% set vigentes = l.total - (l.anulados or 0) %}
+<tr><td><a href="/app/lotes/{{ l.id }}">N.º {{ l.numero }}</a></td><td>{{ l.periodo_desde|fecha }} – {{ l.periodo_hasta|fecha }}</td><td class="num">{{ l.total }}</td>
+<td class="num">{{ l.confirmados or 0 }}</td><td class="num"><b>{{ ((100 * (l.confirmados or 0) / vigentes)|round|int) if vigentes else 0 }}%</b></td>
+<td class="num">{{ l.pendientes or 0 }}</td><td class="num">{{ l.observados or 0 }}</td><td class="num">{{ l.anulados or 0 }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="sub">Todavía no hay lotes firmados.</p>{% endif %}
+</div>
+<div class="tarjeta"><h2>Observaciones de los trabajadores</h2>
+<p class="sub">Confirmar la recepción no implica aceptar el contenido. Revisa estas observaciones con RR. HH.</p>
+{% if observados %}<table><thead><tr><th>Recibo</th><th>Trabajador</th><th>Observación</th><th>Fecha</th></tr></thead><tbody>
+{% for o in observados %}<tr><td class="mono"><a href="/app/recibos/{{ o.id }}">{{ o.codigo_verif }}</a></td><td>{{ o.nombres }}</td><td>{{ o.observacion }}</td><td class="peq">{{ o.confirmado_en|fecha_hora }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="peq">Sin observaciones.</p>{% endif %}
+</div>
+{% endblock %}

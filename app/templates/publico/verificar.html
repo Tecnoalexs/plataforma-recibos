@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Verificar recibo{% endblock %}
+{% block cuerpo %}
+<div class="centro"><div class="caja">
+  <a href="/" class="marca"><span class="logo">RV</span> ReciboVE</a>
+  <div class="tarjeta">
+  <h2>Verificar un recibo de pago</h2>
+  <form method="get" action="/verificar" class="fila"><input type="text" name="codigo" value="{{ codigo }}" placeholder="RP-XXXX-XXXX" required><button class="btn">Verificar</button></form>
+  <p></p>
+  {% if codigo and not res %}
+    <div class="verificado no"><div class="icono">✕</div><b>No existe un recibo con el código {{ codigo }}</b></div>
+  {% elif res %}
+    {% set r = res.recibo %}
+    {% if r.estado == 'anulado' %}
+      <div class="verificado no"><div class="icono">!</div><b>Recibo ANULADO</b><br><span class="peq">Motivo: {{ r.anulado_motivo }}</span>
+      {% if res.reemplazo %}<br><span class="peq">Reemplazado por <a href="/verificar/{{ res.reemplazo.codigo_verif }}">{{ res.reemplazo.codigo_verif }}</a></span>{% endif %}</div>
+    {% elif res.firma_ok %}
+      <div class="verificado si"><div class="icono">✓</div><b>Recibo auténtico y sin modificaciones</b><br><span class="peq">{{ res.mensaje }}</span></div>
+    {% else %}
+      <div class="verificado no"><div class="icono">✕</div><b>No se pudo validar</b><br><span class="peq">{{ res.mensaje }}</span></div>
+    {% endif %}
+    <p></p>
+    <table><tbody>
+      <tr><th>Código</th><td class="mono">{{ r.codigo_verif }}</td></tr>
+      <tr><th>Empresa</th><td>{{ r.razon_social }} (RIF {{ r.rif }})</td></tr>
+      <tr><th>Trabajador</th><td>{{ r.nombres }} · {{ r.cedula_oculta }}</td></tr>
+      <tr><th>Período</th><td>{{ r.periodo_desde|fecha }} al {{ r.periodo_hasta|fecha }}</td></tr>
+      {% if res.firma %}
+      <tr><th>Firmado por</th><td>{{ res.firma.firmante_nombre }}</td></tr>
+      <tr><th>Sello de tiempo</th><td>{{ res.firma.sello.fecha|fecha_hora }} UTC</td></tr>
+      <tr><th>Proveedor</th><td class="peq">{{ res.firma.proveedor }}</td></tr>
+      <tr><th>Hash SHA-256</th><td class="mono">{{ r.hash_sha256 }}</td></tr>
+      {% endif %}
+      {% if res.reemplaza %}<tr><th>Reemplaza a</th><td><a href="/verificar/{{ res.reemplaza.codigo_verif }}">{{ res.reemplaza.codigo_verif }}</a></td></tr>{% endif %}
+    </tbody></table>
+    <p class="peq">Por privacidad, esta página no muestra montos.</p>
+  {% endif %}
+  </div>
+</div></div>
+{% endblock %}

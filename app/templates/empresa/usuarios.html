@@ -1,0 +1,24 @@
+{% extends "empresa/_base.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Usuarios</h1><p class="sub">Solo el firmante autorizado (representante legal o apoderado) puede firmar lotes.</p></div></div>
+<div class="dos">
+<div class="tarjeta">
+  <table><thead><tr><th>Nombre</th><th>Correo</th><th>Roles</th></tr></thead><tbody>
+  {% for u in lista %}<tr><td>{{ u.nombre }}{% if not u.activo %} <span class="badge b-anulado">Inactivo</span>{% endif %}</td><td>{{ u.correo }}</td>
+  <td>{% for r in u.roles.split(',') %}<span class="badge b-firmado">{{ roles.get(r, r) }}</span> {% endfor %}</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+<div class="tarjeta">
+  <h2>Invitar usuario</h2>
+  <form method="post" action="/app/usuarios">{{ csrf_input(csrf) }}
+    <div class="campo"><label for="nombre">Nombre</label><input id="nombre" type="text" name="nombre" required></div>
+    <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" required></div>
+    <div class="campo"><label>Roles</label>
+      {% for k, v in roles.items() %}<label class="check"><input type="checkbox" name="roles" value="{{ k }}"> {{ v }}</label>{% endfor %}</div>
+    <button class="btn">Enviar invitación</button>
+  </form>
+</div>
+</div>
+{% endblock %}

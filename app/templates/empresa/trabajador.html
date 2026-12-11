@@ -1,0 +1,21 @@
+{% extends "empresa/_base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}{{ t.nombres }}{% endblock %}
+{% block contenido %}
+<p class="peq"><a href="/app/trabajadores">← Trabajadores</a></p>
+<div class="encabezado"><div><h1>{{ t.nombres }}</h1><p class="sub">{{ t.cedula }} · {{ t.cargo or 'Sin cargo' }}</p></div></div>
+<div class="rejilla">
+  <div class="dato"><div class="rotulo">Fecha de ingreso</div><div><b>{{ t.fecha_ingreso|fecha or '—' }}</b></div></div>
+  <div class="dato"><div class="rotulo">WhatsApp</div><div><b>{{ t.whatsapp or '—' }}</b></div></div>
+  <div class="dato"><div class="rotulo">Correo</div><div><b>{{ t.correo or '—' }}</b></div></div>
+</div>
+<div class="tarjeta"><h2>Recibos</h2>
+{% if recibos %}
+<table><thead><tr><th>Código</th><th>Período</th><th>Lote</th><th>Estado</th><th class="num">Neto Bs</th><th class="num">Neto US$</th></tr></thead><tbody>
+{% for r in recibos %}
+<tr><td class="mono"><a href="/app/recibos/{{ r.id }}">{{ r.codigo_verif }}</a></td><td>{{ r.periodo_desde|fecha }} – {{ r.periodo_hasta|fecha }}</td><td>{{ r.numero }}</td>
+<td>{{ estado(r.estado) }}</td><td class="num">{{ ((r.total_asig_ves|float) - (r.total_deduc_ves|float))|dinero }}</td><td class="num">{{ ((r.total_asig_usd|float) - (r.total_deduc_usd|float))|dinero }}</td></tr>
+{% endfor %}</tbody></table>
+{% else %}<p class="sub">Todavía no tiene recibos.</p>{% endif %}
+</div>
+{% endblock %}

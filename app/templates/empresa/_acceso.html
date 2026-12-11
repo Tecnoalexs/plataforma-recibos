@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mensajes_flash %}
+{% block cuerpo %}
+<div class="centro"><div class="caja {% block ancho %}{% endblock %}">
+  <a href="/" class="marca"><span class="logo">RV</span> ReciboVE</a>
+  {{ mensajes_flash(mensajes) }}
+  <div class="tarjeta">{% block formulario %}{% endblock %}</div>
+  {% block bajo %}{% endblock %}
+</div></div>
+{% endblock %}

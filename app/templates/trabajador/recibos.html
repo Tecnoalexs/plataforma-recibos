@@ -1,0 +1,15 @@
+{% extends "trabajador/_base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Mis recibos{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ nombre.split()[0] if nombre else '' }}</h1>
+<p class="sub">{% if pendientes %}Tienes {{ pendientes }} recibo(s) por confirmar.{% else %}Estás al día.{% endif %}</p>
+{% for r in lista %}
+<a class="recibo-item" href="/t/recibos/{{ r.id }}">
+  <div class="fila entre"><b>{{ r.periodo_desde|fecha }} – {{ r.periodo_hasta|fecha }}</b>{{ estado(r.estado) }}</div>
+  <div class="peq">{{ r.razon_social }} · {{ r.tipo|capitalize }}</div>
+  <div class="fila"><span>Bs {{ ((r.total_asig_ves|float) - (r.total_deduc_ves|float))|dinero }}</span>
+  {% if (r.total_asig_usd|float) > 0 %}<span>· US$ {{ ((r.total_asig_usd|float) - (r.total_deduc_usd|float))|dinero }}</span>{% endif %}</div>
+</a>
+{% else %}<p class="sub">Aún no tienes recibos.</p>{% endfor %}
+{% endblock %}

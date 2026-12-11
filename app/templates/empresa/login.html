@@ -1,0 +1,17 @@
+{% extends "empresa/_acceso.html" %}
+{% from "_macros.html" import csrf_input %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block formulario %}
+<h2>Portal de la empresa</h2>
+<form method="post" action="/login">
+  {{ csrf_input(csrf) }}
+  <input type="hidden" name="siguiente" value="{{ siguiente }}">
+  <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" required autofocus autocomplete="username"></div>
+  <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" required autocomplete="current-password"></div>
+  <button class="btn grande">Continuar</button>
+</form>
+{% endblock %}
+{% block bajo %}
+<p class="peq centrado">¿Tu empresa aún no está registrada? <a href="/registro">Regístrala aquí</a><br>
+¿Eres trabajador? <a href="/t/acceso">Consulta tus recibos</a></p>
+{% endblock %}
