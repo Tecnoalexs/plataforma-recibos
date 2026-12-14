@@ -1,0 +1,14 @@
+{% extends "_panel.html" %}
+{% block titulo %}Actividad de acceso{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Actividad de acceso</h1><p class="sub">Los últimos 100 eventos de tu empresa. Hora de Venezuela.</p></div></div>
+<div class="tarjeta"><div class="tabla-env"><table>
+  <thead><tr><th>Fecha</th><th>Evento</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr></thead>
+  <tbody>
+  {% for e in eventos %}
+  <tr><td class="peq">{{ e.creado_en|fecha_hora }}</td><td>{{ nombres.get(e.evento, e.evento) }}</td><td>{{ e.nombre or e.correo or '' }}</td><td class="mono">{{ e.ip or '' }}</td>
+  <td class="peq">{% if e.detalle.intentos %}Intento {{ e.detalle.intentos }}{% endif %}{% if e.detalle.por %}Por {{ e.detalle.por }}{% endif %}{% if e.detalle.roles %} · {{ e.detalle.roles|join(', ') }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="peq">Sin eventos.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

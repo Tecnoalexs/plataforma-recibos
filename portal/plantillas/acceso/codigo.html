@@ -1,0 +1,15 @@
+{% extends "_caja.html" %}
+{% from "_macros.html" import campo_csrf %}
+{% block titulo %}Código de acceso{% endblock %}
+{% block formulario %}
+<h1>Verifica que eres tú</h1>
+<p class="sub">Enviamos un código de 6 dígitos a {{ destino }}. Vence en 5 minutos.</p>
+{% if codigo_demo %}<div class="alerta demo">Modo demostración: el código es <b>{{ codigo_demo }}</b></div>{% endif %}
+<form method="post" action="/ingresar/codigo">
+  {{ campo_csrf(csrf) }}
+  <div class="campo"><label for="codigo">Código</label>
+    <input id="codigo" class="otp" type="text" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code"></div>
+  <button class="btn grande">Entrar</button>
+</form>
+{% endblock %}
+{% block debajo %}<p class="peq centrado"><a href="/ingresar">Volver a empezar</a></p>{% endblock %}

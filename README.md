@@ -10,7 +10,29 @@ Portal web para que las empresas venezolanas generen, firmen electrónicamente, 
 
 Carpetas, archivos, funciones, variables, columnas de la base de datos, pruebas y comentarios están en español. Lo único en inglés son las palabras propias de Python (`def`, `class`, `return`, `import`…), de SQL (`SELECT`, `WHERE`…) y los nombres de las bibliotecas que se usan (Starlette, Jinja2, openpyxl, reportlab). La [guía del código](documentacion/GUIA_DEL_CODIGO.md) explica cada parte y trae un glosario de esos términos.
 
-## Qué hace
+## Portal definitivo (Python + PostgreSQL), módulo por módulo
+
+Además del prototipo, el portal definitivo se está construyendo en `portal/`, un módulo a la vez, sobre PostgreSQL con seguridad por empresa en la propia base de datos (Row-Level Security).
+
+| Módulo | Estado | Documentación |
+| --- | --- | --- |
+| 1. Acceso: usuarios, contraseñas, código OTP, sesiones, roles, recuperación de clave | Listo, con 35 pruebas | [documentacion/MODULO_ACCESO.md](documentacion/MODULO_ACCESO.md) |
+| 2. Trabajadores | Pendiente | |
+| 3. Nómina y recibos | Pendiente | |
+| 4. Firma con el PSC | Pendiente | |
+
+Arranque rápido del portal:
+
+```bash
+docker compose up -d                      # PostgreSQL 16
+pip install -r requirements.txt
+cp .env.ejemplo .env                      # y cambia las claves
+python -m portal.herramientas.migrar
+python -m portal.herramientas.demo
+uvicorn portal.principal:aplicacion --reload
+```
+
+## Prototipo (v0.1, SQLite): qué hace
 
 | Portal | Funciones |
 | --- | --- |

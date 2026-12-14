@@ -1,0 +1,8 @@
+{% extends "_caja.html" %}
+{% block titulo %}Revisa tu correo{% endblock %}
+{% block formulario %}
+<h1>Revisa tu correo</h1>
+<p>Si el correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Vence en 30 minutos y sirve una sola vez.</p>
+<p class="peq">¿No llegó? Revisa la carpeta de correo no deseado o pide el enlace otra vez en unos minutos.</p>
+{% endblock %}
+{% block debajo %}<p class="peq centrado"><a href="/ingresar">Volver a ingresar</a></p>{% endblock %}

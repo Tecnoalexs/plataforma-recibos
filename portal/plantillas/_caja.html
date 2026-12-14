@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mostrar_avisos %}
+{% block cuerpo %}
+<div class="centro"><div class="caja">
+  <a href="/" class="marca"><span class="logo">RV</span> ReciboVE</a>
+  {{ mostrar_avisos(avisos) }}
+  <div class="tarjeta">{% block formulario %}{% endblock %}</div>
+  {% block debajo %}{% endblock %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "_caja.html" %}
+{% from "_macros.html" import campo_csrf, reglas_clave %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block formulario %}
+<h1>Crea tu contraseña nueva</h1>
+{{ reglas_clave() }}
+<form method="post" action="/clave/restablecer">
+  {{ campo_csrf(csrf) }}
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="campo"><label for="nueva">Contraseña nueva</label><input id="nueva" type="password" name="nueva" required minlength="10" maxlength="128" autocomplete="new-password" autofocus></div>
+  <div class="campo"><label for="confirmacion">Repite la contraseña</label><input id="confirmacion" type="password" name="confirmacion" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+  <button class="btn grande">Guardar contraseña</button>
+</form>
+{% endblock %}

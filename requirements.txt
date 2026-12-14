@@ -6,6 +6,8 @@ python-multipart>=0.0.32
 openpyxl>=3.1
 reportlab>=5.0
 cryptography>=50.0
+# Portal con PostgreSQL
+psycopg[binary]>=3.2
 # Pruebas
 pytest>=9.1
 httpx>=0.28

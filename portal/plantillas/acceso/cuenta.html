@@ -1,0 +1,17 @@
+{% extends "_panel.html" %}
+{% from "_macros.html" import campo_csrf %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Mi cuenta</h1><p class="sub">{{ sesion.usuario.correo }}</p></div><a class="btn" href="/cuenta/clave">Cambiar contraseña</a></div>
+<div class="tarjeta">
+  <h2>Mis roles</h2>
+  <p>{% for r in sesion.roles|sort %}<span class="badge b-firmado">{{ nombres_roles.get(r, r) }}</span> {% endfor %}</p>
+</div>
+<div class="tarjeta">
+  <div class="fila entre"><h2>Sesiones abiertas</h2>
+  {% if sesiones|length > 1 %}<form method="post" action="/cuenta/sesiones/cerrar-otras">{{ campo_csrf(csrf) }}<button class="btn sec peq">Cerrar las demás</button></form>{% endif %}</div>
+  <table><thead><tr><th>Dispositivo</th><th>IP</th><th>Inicio</th><th>Última actividad</th></tr></thead><tbody>
+  {% for s in sesiones %}<tr><td>{{ (s.navegador or 'Desconocido')[:60] }}{% if s.es_esta %} <span class="badge b-confirmado">Esta sesión</span>{% endif %}</td><td class="mono">{{ s.ip or '' }}</td><td>{{ s.creada_en|fecha_hora }}</td><td>{{ s.ultima_actividad|fecha_hora }}</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

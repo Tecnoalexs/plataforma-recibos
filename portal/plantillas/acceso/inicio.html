@@ -1,0 +1,14 @@
+{% extends "_panel.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Hola, {{ sesion.usuario.nombre.split()[0] }}</h1><p class="sub">{{ sesion.empresa.razon_social }} · RIF {{ sesion.empresa.rif }}</p></div></div>
+<div class="rejilla">
+  <div class="dato"><div class="rotulo">Tus roles</div><div><b>{{ sesion.roles|sort|join(', ') }}</b></div></div>
+  <div class="dato"><div class="rotulo">Último ingreso</div><div><b>{{ sesion.usuario.ultimo_ingreso|fecha_hora }}</b></div></div>
+  <div class="dato"><div class="rotulo">Contraseña cambiada</div><div><b>{{ sesion.usuario.clave_cambiada_en|fecha_hora }}</b></div></div>
+</div>
+<div class="tarjeta">
+  <h2>Módulo de acceso listo</h2>
+  <p>Aquí aparecerán los próximos módulos: trabajadores, nómina, firma de lotes y recibos.</p>
+</div>
+{% endblock %}

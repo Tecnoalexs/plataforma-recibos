@@ -1,0 +1,16 @@
+# PostgreSQL 16 listo para el portal:  docker compose up -d
+services:
+  bd:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: recibos_admin
+      POSTGRES_PASSWORD: cambiar-clave-admin
+      POSTGRES_DB: recibos
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+
+volumes:
+  datos_postgres:

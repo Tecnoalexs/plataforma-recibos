@@ -1,0 +1,17 @@
+{% extends "_panel.html" %}
+{% from "_macros.html" import campo_csrf, reglas_clave %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Cambiar contraseña</h1>
+<p class="sub">{% if sesion.usuario.debe_cambiar_clave %}Estás usando una contraseña temporal. Crea la tuya para continuar.{% else %}Al cambiarla se cierran tus otras sesiones.{% endif %}</p></div></div>
+<div class="tarjeta">
+  {{ reglas_clave() }}
+  <form method="post" action="/cuenta/clave">
+    {{ campo_csrf(csrf) }}
+    <div class="campo"><label for="actual">Contraseña actual{% if sesion.usuario.debe_cambiar_clave %} (la temporal){% endif %}</label><input id="actual" type="password" name="actual" required maxlength="128" autocomplete="current-password" autofocus></div>
+    <div class="campo"><label for="nueva">Contraseña nueva</label><input id="nueva" type="password" name="nueva" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+    <div class="campo"><label for="confirmacion">Repite la contraseña nueva</label><input id="confirmacion" type="password" name="confirmacion" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+    <button class="btn">Guardar contraseña</button>
+  </form>
+</div>
+{% endblock %}

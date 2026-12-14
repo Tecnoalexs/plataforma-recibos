@@ -1,0 +1,16 @@
+{% extends "_caja.html" %}
+{% from "_macros.html" import campo_csrf %}
+{% block titulo %}Ingresar{% endblock %}
+{% block formulario %}
+<h1>Ingresar</h1>
+<p class="sub">Portal de la empresa</p>
+<form method="post" action="/ingresar">
+  {{ campo_csrf(csrf) }}
+  <div class="campo"><label for="correo">Correo</label>
+    <input id="correo" type="email" name="correo" value="{{ correo }}" required autofocus autocomplete="username" maxlength="254"></div>
+  <div class="campo"><label for="clave">Contraseña</label>
+    <input id="clave" type="password" name="clave" required autocomplete="current-password" maxlength="128"></div>
+  <button class="btn grande">Continuar</button>
+</form>
+{% endblock %}
+{% block debajo %}<p class="peq centrado"><a href="/clave/olvide">Olvidé mi contraseña</a></p>{% endblock %}

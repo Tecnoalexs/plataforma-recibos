@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Correos enviados (demo){% endblock %}
+{% block cuerpo %}
+<div class="seccion-pub">
+<h1>Correos enviados (solo demostración)</h1>
+<p class="sub">En producción estos correos salen por SMTP (por ejemplo, Amazon SES).</p>
+<div class="tarjeta"><table><thead><tr><th>Fecha</th><th>Para</th><th>Asunto</th><th>Mensaje</th></tr></thead><tbody>
+{% for c in correos %}<tr><td class="peq">{{ c.creado_en|fecha_hora }}</td><td>{{ c.destino }}</td><td>{{ c.asunto }}</td><td class="peq">{{ c.cuerpo|urlize }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

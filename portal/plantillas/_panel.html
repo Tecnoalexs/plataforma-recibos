@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mostrar_avisos, campo_csrf %}
+{% block cuerpo %}
+{% set ruta = request.url.path %}
+<div class="app">
+  <aside class="lateral">
+    <div class="marca"><span class="logo">RV</span> ReciboVE</div>
+    <nav aria-label="Menú principal">
+      <div class="seccion">{{ sesion.empresa.razon_social }}</div>
+      <a href="/inicio" class="{{ 'activo' if ruta == '/inicio' }}">Inicio</a>
+      <a href="/cuenta" class="{{ 'activo' if ruta.startswith('/cuenta') }}">Mi cuenta</a>
+      {% if 'admin' in sesion.roles %}
+      <div class="seccion">Administración</div>
+      <a href="/admin/usuarios" class="{{ 'activo' if ruta.startswith('/admin/usuarios') }}">Usuarios</a>
+      <a href="/admin/actividad" class="{{ 'activo' if ruta.startswith('/admin/actividad') }}">Actividad de acceso</a>
+      {% endif %}
+    </nav>
+    <div class="pie">
+      {{ sesion.usuario.nombre }}<br>
+      <form method="post" action="/salir" class="enlinea">{{ campo_csrf(csrf) }}<button class="boton-enlace">Cerrar sesión</button></form>
+      {% if MODO_DEMO %}<br><a href="/demo/correos">Correos enviados (demo)</a>{% endif %}
+    </div>
+  </aside>
+  <main class="principal">
+    {{ mostrar_avisos(avisos) }}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
