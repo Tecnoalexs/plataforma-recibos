@@ -110,4 +110,4 @@ def prueba_actividad_solo_de_mi_empresa(cliente):
 def prueba_contraseñas_nunca_en_claro(cliente):
     e = nueva_empresa()
     filas = admin_sql("SELECT clave_cifrada FROM usuario WHERE correo = %s", (e["correo"],))
-    assert CLAVE not in filas[0]["clave_cifrada"] and filas[0]["clave_cifrada"].startswith("scrypt$")
+    assert CLAVE not in filas[0]["clave_cifrada"] and filas[0]["clave_cifrada"].startswith("$argon2id$")

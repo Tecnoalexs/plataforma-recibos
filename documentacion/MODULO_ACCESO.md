@@ -157,9 +157,14 @@ Crean una base `recibos_prueba` nueva en cada ejecución (necesitan `PRUEBAS_BD_
 - un analista no entra a la administración; un administrador no puede tocar usuarios de otra empresa;
 - directo contra PostgreSQL: el rol `portal_app` no ve, no modifica ni crea datos de otra empresa y no puede borrar la bitácora.
 
+## Ampliación de seguridad (migración 002)
+
+Argon2id, verificación en dos pasos con aplicación autenticadora y códigos de recuperación, ingreso con número de
+documento, verificación del correo, límite por IP, Superadministrador, operador de plataforma, permisos por rol,
+API JSON y preparación para passkeys: ver [SEGURIDAD_AUTENTICACION.md](SEGURIDAD_AUTENTICACION.md), que incluye
+cómo probar cada función en tu computadora.
+
 ## Lo que sigue en este módulo (más adelante)
 
-- Límite de intentos por IP, además del límite por cuenta, para frenar ataques contra muchos correos a la vez.
 - Código OTP por WhatsApp, cuando el módulo de notificaciones esté listo.
-- Llaves de seguridad o huella (WebAuthn) para administradores y firmantes.
-- Argon2id en lugar de scrypt, si se prefiere (el formato guardado permite cambiarlo sin invalidar claves).
+- Conectar las passkeys (WebAuthn): la tabla y la configuración ya existen (`acceso/llaves.py`).

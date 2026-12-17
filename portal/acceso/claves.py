@@ -1,8 +1,11 @@
 """Contraseñas: cifrado, verificación y política.
 
-Se usa scrypt, incluido en Python, con una sal aleatoria por usuario. El resultado
-guarda sus propios parámetros (`scrypt$n$r$p$sal$resumen`), así se pueden subir los
-costos en el futuro sin invalidar las claves existentes.
+Se usa **Argon2id** (ganador de la Password Hashing Competition y recomendado por OWASP), con
+una sal aleatoria por usuario. El texto guardado incluye sus parámetros
+(`$argon2id$v=19$m=65536,t=3,p=4$sal$resumen`), así se pueden subir los costos sin invalidar claves.
+
+Las claves antiguas cifradas con scrypt (`scrypt$n$r$p$sal$resumen`) se siguen aceptando y se
+vuelven a cifrar con Argon2id la próxima vez que la persona ingresa (`necesita_recifrar`).
 """
 from __future__ import annotations
 
@@ -13,9 +16,13 @@ import re
 import secrets
 import unicodedata
 
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+
 from ..nucleo import configuracion
 
-N, R, P, LARGO = 2**15, 8, 1, 32       # unos 32 MB de memoria y ~50 ms por verificación
+# RFC 9106, segunda opción recomendada: 64 MiB de memoria, 3 pasadas, 4 hilos (~50-80 ms)
+_argon = PasswordHasher(time_cost=3, memory_cost=64 * 1024, parallelism=4, hash_len=32, salt_len=16)
 LARGO_MAXIMO = 128                     # evita que alguien envíe claves gigantes para saturar el servidor
 
 # Claves que nunca se aceptan aunque cumplan las reglas
@@ -27,22 +34,39 @@ CLAVES_COMUNES = {
 
 
 def cifrar_clave(clave: str) -> str:
-    sal = secrets.token_bytes(16)
-    resumen = hashlib.scrypt(clave.encode(), salt=sal, n=N, r=R, p=P, dklen=LARGO, maxmem=64 * 1024 * 1024)
-    return f"scrypt${N}${R}${P}${base64.b64encode(sal).decode()}${base64.b64encode(resumen).decode()}"
+    """Devuelve el resumen Argon2id de la clave (nunca la clave en claro)."""
+    return _argon.hash(clave)
+
+
+def _verificar_scrypt(clave: str, guardada: str) -> bool:
+    algoritmo, n, r, p, sal, resumen = guardada.split("$")
+    if algoritmo != "scrypt":
+        return False
+    calculado = hashlib.scrypt(clave.encode(), salt=base64.b64decode(sal), n=int(n), r=int(r), p=int(p),
+                               dklen=len(base64.b64decode(resumen)), maxmem=64 * 1024 * 1024)
+    return hmac.compare_digest(calculado, base64.b64decode(resumen))
 
 
 def verificar_clave(clave: str, guardada: str) -> bool:
-    """Compara en tiempo constante. Devuelve False ante cualquier formato inválido."""
-    try:
-        algoritmo, n, r, p, sal, resumen = guardada.split("$")
-        if algoritmo != "scrypt" or len(clave) > LARGO_MAXIMO:
-            return False
-        calculado = hashlib.scrypt(clave.encode(), salt=base64.b64decode(sal), n=int(n), r=int(r), p=int(p),
-                                   dklen=len(base64.b64decode(resumen)), maxmem=64 * 1024 * 1024)
-        return hmac.compare_digest(calculado, base64.b64decode(resumen))
-    except (ValueError, TypeError):
+    """Compara en tiempo constante. Acepta Argon2id y scrypt antiguo. False ante cualquier formato inválido."""
+    if not guardada or len(clave or "") > LARGO_MAXIMO:
         return False
+    try:
+        if guardada.startswith("$argon2"):
+            return _argon.verify(guardada, clave)
+        return _verificar_scrypt(clave, guardada)
+    except (VerifyMismatchError, VerificationError, InvalidHashError, ValueError, TypeError):
+        return False
+
+
+def necesita_recifrar(guardada: str) -> bool:
+    """True si la clave está en scrypt o en Argon2id con parámetros más débiles que los actuales."""
+    if not guardada.startswith("$argon2id"):
+        return True
+    try:
+        return _argon.check_needs_rehash(guardada)
+    except InvalidHashError:
+        return True
 
 
 # Resumen de una clave cualquiera: se verifica contra él cuando el correo no existe,

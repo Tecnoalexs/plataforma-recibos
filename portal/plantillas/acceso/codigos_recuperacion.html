@@ -1,0 +1,12 @@
+{% extends "_panel.html" %}
+{% block titulo %}Códigos de recuperación{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>{% if nuevo %}¡Listo! Verificación en dos pasos activada{% else %}Tus códigos de recuperación nuevos{% endif %}</h1>
+<p class="sub">Guárdalos en un lugar seguro. Te sirven para entrar si pierdes el teléfono. Cada uno funciona una sola vez.</p></div></div>
+<div class="tarjeta">
+  <div class="alerta info" role="status">Esta es la única vez que los verás. {% if not nuevo %}Los códigos anteriores ya no sirven.{% endif %}</div>
+  <ul class="codigos-rec mono">{% for c in codigos %}<li>{{ c }}</li>{% endfor %}</ul>
+  <p class="peq">Puedes imprimir esta página o copiarlos en tu gestor de contraseñas.</p>
+  <a class="btn" href="/inicio">Ya los guardé, continuar</a>
+</div>
+{% endblock %}

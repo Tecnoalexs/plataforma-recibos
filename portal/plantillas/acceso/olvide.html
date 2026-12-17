@@ -3,10 +3,10 @@
 {% block titulo %}Olvidé mi contraseña{% endblock %}
 {% block formulario %}
 <h1>Recupera tu contraseña</h1>
-<p class="sub">Escribe tu correo. Si tiene una cuenta, te enviaremos un enlace para crear una contraseña nueva.</p>
+<p class="sub">Escribe tu correo o número de documento. Si tu cuenta tiene un correo verificado, te enviaremos un enlace para crear una contraseña nueva. Si no tienes correo, pídele a tu administrador una contraseña temporal.</p>
 <form method="post" action="/clave/olvide">
   {{ campo_csrf(csrf) }}
-  <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" required autofocus autocomplete="username" maxlength="254"></div>
+  <div class="campo"><label for="correo">Correo o número de documento</label><input id="correo" type="text" name="correo" required autofocus autocomplete="username" autocapitalize="none" maxlength="254"></div>
   <button class="btn grande">Enviar enlace</button>
 </form>
 {% endblock %}

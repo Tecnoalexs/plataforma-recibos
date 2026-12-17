@@ -1,0 +1,6 @@
+{% extends "_caja.html" %}
+{% block titulo %}Verificación del correo{% endblock %}
+{% block formulario %}
+{% if ok %}<h1>Correo verificado</h1><p>Listo, confirmamos que el correo es tuyo.</p><a class="btn" href="/inicio">Ir al portal</a>
+{% else %}<h1>Este enlace ya no sirve</h1><p>Venció, ya se usó o se pidió uno más nuevo. Ingresa al portal y pide otro desde «Mi cuenta».</p><a class="btn sec" href="/ingresar">Ingresar</a>{% endif %}
+{% endblock %}

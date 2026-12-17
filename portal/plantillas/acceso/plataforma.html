@@ -1,0 +1,32 @@
+{% extends "_panel.html" %}
+{% from "_macros.html" import campo_csrf %}
+{% block titulo %}Empresas{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Empresas</h1><p class="sub">Como operador de la plataforma ves solo los datos de registro de cada empresa, nunca su información interna.</p></div></div>
+<div class="tarjeta">
+  <div class="tabla-env"><table>
+    <thead><tr><th>Razón social</th><th>RIF</th><th>Usuarios</th><th>Alta</th><th>Estado</th><th>Acción</th></tr></thead>
+    <tbody>
+    {% for e in empresas %}
+    <tr><td><b>{{ e.razon_social }}</b></td><td class="mono">{{ e.rif }}</td><td>{{ e.usuarios }}</td><td class="peq">{{ e.creado_en|fecha_hora }}</td>
+      <td>{% if e.activa %}<span class="badge b-confirmado">Activa</span>{% else %}<span class="badge b-anulado">Suspendida</span>{% endif %}</td>
+      <td>{% if e.activa %}<form method="post" action="/plataforma/empresas/{{ e.empresa_id }}/suspender">{{ campo_csrf(csrf) }}<button class="btn peligro peq">Suspender</button></form>
+          {% else %}<form method="post" action="/plataforma/empresas/{{ e.empresa_id }}/reactivar">{{ campo_csrf(csrf) }}<button class="btn sec peq">Reactivar</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="peq">Aún no hay empresas.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+<div class="tarjeta">
+  <h2>Registrar empresa</h2>
+  <p class="sub">Su primer usuario será el Superadministrador. Recibirá una contraseña temporal y deberá activar la verificación en dos pasos.</p>
+  <form method="post" action="/plataforma/empresas">{{ campo_csrf(csrf) }}
+    <div class="columnas">
+      <div class="campo"><label for="rif">RIF</label><input id="rif" type="text" name="rif" required placeholder="J-12345678-9" maxlength="12"></div>
+      <div class="campo"><label for="razon">Razón social</label><input id="razon" type="text" name="razon" required></div>
+      <div class="campo"><label for="nombre">Nombre del Superadministrador</label><input id="nombre" type="text" name="nombre" required></div>
+      <div class="campo"><label for="correo">Correo del Superadministrador</label><input id="correo" type="email" name="correo" required maxlength="254"></div>
+    </div>
+    <button class="btn">Registrar empresa</button>
+  </form>
+</div>
+{% endblock %}

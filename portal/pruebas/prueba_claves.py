@@ -4,10 +4,21 @@ from portal.acceso import claves, fichas
 
 def prueba_cifrado_y_verificacion():
     guardada = claves.cifrar_clave("Prueba2026segura")
-    assert guardada.startswith("scrypt$") and "Prueba2026segura" not in guardada
+    assert guardada.startswith("$argon2id$") and "Prueba2026segura" not in guardada
     assert claves.verificar_clave("Prueba2026segura", guardada)
     assert not claves.verificar_clave("prueba2026segura", guardada)
     assert not claves.verificar_clave("x", "formato-invalido")
+
+
+def prueba_scrypt_antiguo_se_acepta_y_pide_recifrar():
+    import base64, hashlib, secrets
+    sal = secrets.token_bytes(16)
+    resumen = hashlib.scrypt(b"Antigua2026segura", salt=sal, n=2**14, r=8, p=1, dklen=32)
+    antigua = f"scrypt${2**14}$8$1${base64.b64encode(sal).decode()}${base64.b64encode(resumen).decode()}"
+    assert claves.verificar_clave("Antigua2026segura", antigua)
+    assert not claves.verificar_clave("Otra2026segura", antigua)
+    assert claves.necesita_recifrar(antigua)
+    assert not claves.necesita_recifrar(claves.cifrar_clave("Antigua2026segura"))
 
 
 def prueba_misma_clave_da_resumen_distinto():

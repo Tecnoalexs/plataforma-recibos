@@ -9,10 +9,14 @@
       <div class="seccion">{{ sesion.empresa.razon_social }}</div>
       <a href="/inicio" class="{{ 'activo' if ruta == '/inicio' }}">Inicio</a>
       <a href="/cuenta" class="{{ 'activo' if ruta.startswith('/cuenta') }}">Mi cuenta</a>
-      {% if 'admin' in sesion.roles %}
+      {% if sesion.puede('usuarios.gestionar') or sesion.puede('bitacora.ver') %}
       <div class="seccion">Administración</div>
-      <a href="/admin/usuarios" class="{{ 'activo' if ruta.startswith('/admin/usuarios') }}">Usuarios</a>
-      <a href="/admin/actividad" class="{{ 'activo' if ruta.startswith('/admin/actividad') }}">Actividad de acceso</a>
+      {% if sesion.puede('usuarios.gestionar') %}<a href="/admin/usuarios" class="{{ 'activo' if ruta.startswith('/admin/usuarios') }}">Usuarios</a>{% endif %}
+      {% if sesion.puede('bitacora.ver') %}<a href="/admin/actividad" class="{{ 'activo' if ruta.startswith('/admin/actividad') }}">Actividad de acceso</a>{% endif %}
+      {% endif %}
+      {% if sesion.puede('plataforma.empresas') %}
+      <div class="seccion">Plataforma</div>
+      <a href="/plataforma/empresas" class="{{ 'activo' if ruta.startswith('/plataforma') }}">Empresas</a>
       {% endif %}
     </nav>
     <div class="pie">

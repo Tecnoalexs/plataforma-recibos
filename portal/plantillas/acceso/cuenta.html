@@ -2,7 +2,19 @@
 {% from "_macros.html" import campo_csrf %}
 {% block titulo %}Mi cuenta{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Mi cuenta</h1><p class="sub">{{ sesion.usuario.correo }}</p></div><a class="btn" href="/cuenta/clave">Cambiar contraseña</a></div>
+<div class="encabezado"><div><h1>Mi cuenta</h1><p class="sub">{{ sesion.usuario.correo or sesion.usuario.documento }}</p></div><a class="btn" href="/cuenta/clave">Cambiar contraseña</a></div>
+<div class="tarjeta">
+  <h2>Mis datos de acceso</h2>
+  {% if sesion.usuario.documento %}<p>Documento: <b class="mono">{{ tipos.get(sesion.usuario.tipo_documento, '') }} {{ sesion.usuario.documento }}</b></p>{% endif %}
+  {% if sesion.usuario.correo %}
+  <div class="fila entre"><p>Correo: <b>{{ sesion.usuario.correo }}</b>
+    {% if sesion.usuario.correo_verificado_en %}<span class="badge b-confirmado">Verificado</span>{% else %}<span class="badge b-notificado">Sin verificar</span>{% endif %}</p>
+    {% if not sesion.usuario.correo_verificado_en %}<form method="post" action="/cuenta/correo/verificar">{{ campo_csrf(csrf) }}<button class="btn sec peq">Enviarme el enlace de verificación</button></form>{% endif %}</div>
+  {% else %}<p class="peq">Tu cuenta no tiene correo. Si olvidas la contraseña, pídele una temporal a tu administrador.</p>{% endif %}
+  <div class="fila entre"><p>Verificación en dos pasos:
+    {% if dos_pasos.activo %}<span class="badge b-confirmado">Activada</span> · {{ dos_pasos.codigos_restantes }} códigos de recuperación{% else %}<span class="badge b-notificado">Desactivada</span>{% endif %}</p>
+    <a class="btn sec peq" href="/cuenta/2fa">{{ 'Administrar' if dos_pasos.activo else 'Activar' }}</a></div>
+</div>
 <div class="tarjeta">
   <h2>Mis roles</h2>
   <p>{% for r in sesion.roles|sort %}<span class="badge b-firmado">{{ nombres_roles.get(r, r) }}</span> {% endfor %}</p>

@@ -6,6 +6,9 @@ python-multipart>=0.0.32
 openpyxl>=3.1
 reportlab>=5.0
 cryptography>=50.0
+# Portal: Argon2id para contraseñas y QR (SVG) para activar el autenticador
+argon2-cffi>=23.1
+segno>=1.6
 # Portal con PostgreSQL
 psycopg[binary]>=3.2
 # Pruebas

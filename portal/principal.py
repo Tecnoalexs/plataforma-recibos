@@ -13,7 +13,7 @@ from starlette.middleware import Middleware
 from starlette.routing import Mount
 from starlette.staticfiles import StaticFiles
 
-from .acceso import rutas as acceso
+from .acceso import api, rutas as acceso
 from .nucleo import configuracion
 from .nucleo.web import CabecerasSeguridad
 
@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 
 def crear_aplicacion() -> Starlette:
-    rutas = acceso.rutas + [
+    rutas = acceso.rutas + api.rutas + [
         Mount("/estaticos", app=StaticFiles(directory=str(configuracion.CARPETA_PORTAL / "estaticos")), name="estaticos"),
     ]
     return Starlette(debug=False, routes=rutas, middleware=[Middleware(CabecerasSeguridad)])

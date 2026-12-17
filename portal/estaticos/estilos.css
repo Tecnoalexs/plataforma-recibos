@@ -158,3 +158,8 @@ input[type=file] { font: inherit; }
 .lista-reglas { margin: .25rem 0 1rem; padding-left: 1.1rem; color: var(--gris); font-size: .88rem; }
 .acciones { display: flex; gap: .4rem; flex-wrap: wrap; }
 .roles-form { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+/* Verificación en dos pasos */
+.qr{display:block;width:220px;height:220px;border-radius:12px;border:1px solid #e2e6ee;background:#fff;margin:8px 0 12px}
+.clave-totp{font-size:1.05rem;letter-spacing:.08em;word-break:break-all;background:#f4f6fa;border-radius:8px;padding:8px 12px;display:inline-block}
+.codigos-rec{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:8px 28px;list-style:none;padding:12px 16px;margin:12px 0;font-size:1.1rem;background:#f4f6fa;border-radius:10px}
+@media print{.lateral,.btn{display:none}}

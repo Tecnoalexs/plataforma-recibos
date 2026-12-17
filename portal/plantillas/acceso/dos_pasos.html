@@ -1,0 +1,60 @@
+{% extends "_panel.html" %}
+{% from "_macros.html" import campo_csrf %}
+{% block titulo %}Verificación en dos pasos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Verificación en dos pasos</h1>
+<p class="sub">Además de tu contraseña, al ingresar te pediremos el código de una aplicación autenticadora en tu teléfono.</p></div></div>
+
+{% if estado.activo %}
+<div class="tarjeta">
+  <h2><span class="badge b-confirmado">Activada</span> desde el {{ estado.activado_en|fecha_hora }}</h2>
+  <p>Te quedan <b>{{ estado.codigos_restantes }}</b> códigos de recuperación sin usar.{% if estado.codigos_restantes <= 3 %} Genera nuevos antes de quedarte sin ellos.{% endif %}</p>
+  <form method="post" action="/cuenta/2fa/codigos" class="fila">{{ campo_csrf(csrf) }}
+    <div class="campo"><label for="codigo-r">Código actual del autenticador</label><input id="codigo-r" type="text" class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code"></div>
+    <button class="btn sec">Generar códigos nuevos</button>
+  </form>
+</div>
+{% if not estado.obligatorio %}
+<div class="tarjeta">
+  <h2>Desactivar</h2>
+  <p class="sub">Tu cuenta quedará protegida solo con la contraseña y el código por correo, si tienes uno.</p>
+  <form method="post" action="/cuenta/2fa/desactivar">{{ campo_csrf(csrf) }}
+    <div class="columnas">
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" required autocomplete="current-password"></div>
+      <div class="campo"><label for="codigo-d">Código del autenticador</label><input id="codigo-d" type="text" class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code"></div>
+    </div>
+    <button class="btn peligro">Desactivar la verificación en dos pasos</button>
+  </form>
+</div>
+{% else %}
+<p class="peq">Tu rol exige la verificación en dos pasos, por eso no se puede desactivar. Si pierdes el teléfono y los códigos, pídele a un administrador que la restablezca.</p>
+{% endif %}
+
+{% elif activacion %}
+<div class="tarjeta">
+  <h2>1. Escanea este código con tu aplicación</h2>
+  <p class="sub">Funciona con Google Authenticator, Microsoft Authenticator, 1Password o Authy.</p>
+  <img class="qr" src="{{ activacion.qr }}" alt="Código QR para tu aplicación autenticadora" width="220" height="220">
+  <p class="peq">¿No puedes escanearlo? Escribe esta clave en la aplicación (cuenta «ReciboVE», basada en tiempo):</p>
+  <p class="mono clave-totp">{{ activacion.secreto_legible }}</p>
+</div>
+<div class="tarjeta">
+  <h2>2. Escribe el código que muestra la aplicación</h2>
+  <form method="post" action="/cuenta/2fa/activar">{{ campo_csrf(csrf) }}
+    <div class="campo"><label for="codigo">Código de 6 dígitos</label><input id="codigo" type="text" class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code"></div>
+    <button class="btn">Activar</button>
+  </form>
+</div>
+
+{% else %}
+<div class="tarjeta">
+  {% if estado.obligatorio %}<div class="alerta info" role="status">Tu rol exige este paso. Necesitas tu teléfono con una aplicación autenticadora instalada.</div>{% endif %}
+  <ol>
+    <li>Instala Google Authenticator o Microsoft Authenticator en tu teléfono.</li>
+    <li>Escanea el código QR que te mostraremos.</li>
+    <li>Escribe el código de 6 dígitos y guarda tus códigos de recuperación.</li>
+  </ol>
+  <form method="post" action="/cuenta/2fa">{{ campo_csrf(csrf) }}<button class="btn">Configurar mi autenticador</button></form>
+</div>
+{% endif %}
+{% endblock %}

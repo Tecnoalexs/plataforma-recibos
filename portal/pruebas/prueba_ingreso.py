@@ -63,7 +63,7 @@ def prueba_bloqueo_vencido_permite_entrar(cliente):
 
 
 def prueba_codigo_incorrecto_tres_veces_anula_el_ingreso(cliente):
-    e = nueva_empresa()
+    e = nueva_empresa(totp=False)   # código por correo
     tok = leer_csrf(cliente, "/ingresar")
     cliente.post("/ingresar", data={"csrf": tok, "correo": e["correo"], "clave": CLAVE})
     codigo = re.search(r"\b(\d{6})\b", ultimo_correo(e["correo"])).group(1)
@@ -79,7 +79,7 @@ def prueba_codigo_incorrecto_tres_veces_anula_el_ingreso(cliente):
 
 
 def prueba_codigo_vencido(cliente):
-    e = nueva_empresa()
+    e = nueva_empresa(totp=False)   # código por correo
     tok = leer_csrf(cliente, "/ingresar")
     cliente.post("/ingresar", data={"csrf": tok, "correo": e["correo"], "clave": CLAVE})
     codigo = re.search(r"\b(\d{6})\b", ultimo_correo(e["correo"])).group(1)
@@ -90,7 +90,7 @@ def prueba_codigo_vencido(cliente):
 
 
 def prueba_codigo_guardado_solo_como_resumen(cliente):
-    e = nueva_empresa()
+    e = nueva_empresa(totp=False)   # código por correo
     tok = leer_csrf(cliente, "/ingresar")
     cliente.post("/ingresar", data={"csrf": tok, "correo": e["correo"], "clave": CLAVE})
     codigo = re.search(r"\b(\d{6})\b", ultimo_correo(e["correo"])).group(1)

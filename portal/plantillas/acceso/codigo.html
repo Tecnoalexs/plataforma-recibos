@@ -1,8 +1,19 @@
 {% extends "_caja.html" %}
 {% from "_macros.html" import campo_csrf %}
-{% block titulo %}Código de acceso{% endblock %}
+{% block titulo %}Verificación en dos pasos{% endblock %}
 {% block formulario %}
 <h1>Verifica que eres tú</h1>
+{% if metodo == 'totp' %}
+<p class="sub">Abre tu aplicación autenticadora (Google Authenticator, Microsoft Authenticator…) y escribe el código de 6 dígitos de ReciboVE.</p>
+<form method="post" action="/ingresar/codigo">
+  {{ campo_csrf(csrf) }}
+  <div class="campo"><label for="codigo">Código del autenticador o código de recuperación</label>
+    <input id="codigo" class="otp" type="text" name="codigo" inputmode="text" maxlength="11" required autofocus
+           autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></div>
+  <button class="btn grande">Entrar</button>
+</form>
+<p class="peq">¿Perdiste el teléfono? Escribe uno de tus códigos de recuperación (por ejemplo, 7KQ4M-X2PZD). Cada uno sirve una sola vez.</p>
+{% else %}
 <p class="sub">Enviamos un código de 6 dígitos a {{ destino }}. Vence en 5 minutos.</p>
 {% if codigo_demo %}<div class="alerta demo">Modo demostración: el código es <b>{{ codigo_demo }}</b></div>{% endif %}
 <form method="post" action="/ingresar/codigo">
@@ -11,5 +22,6 @@
     <input id="codigo" class="otp" type="text" name="codigo" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code"></div>
   <button class="btn grande">Entrar</button>
 </form>
+{% endif %}
 {% endblock %}
 {% block debajo %}<p class="peq centrado"><a href="/ingresar">Volver a empezar</a></p>{% endblock %}

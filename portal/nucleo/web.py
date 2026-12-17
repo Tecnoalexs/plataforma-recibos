@@ -34,8 +34,8 @@ SEGURA = not configuracion.MODO_DEMO    # en producción las cookies solo viajan
 
 
 def ip_cliente(request: Request) -> str | None:
-    """IP del visitante. Detrás de un balanceador llega en X-Forwarded-For."""
-    reenviada = request.headers.get("x-forwarded-for")
+    """IP del visitante. X-Forwarded-For solo se usa detrás de un proxy de confianza (CONFIAR_PROXY=1)."""
+    reenviada = request.headers.get("x-forwarded-for") if configuracion.CONFIAR_PROXY else None
     if reenviada:
         return reenviada.split(",")[0].strip()[:64]
     return request.client.host if request.client else None

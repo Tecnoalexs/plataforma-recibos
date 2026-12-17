@@ -7,6 +7,9 @@
   <div class="dato"><div class="rotulo">Último ingreso</div><div><b>{{ sesion.usuario.ultimo_ingreso|fecha_hora }}</b></div></div>
   <div class="dato"><div class="rotulo">Contraseña cambiada</div><div><b>{{ sesion.usuario.clave_cambiada_en|fecha_hora }}</b></div></div>
 </div>
+{% if not sesion.totp_activo and not sesion.requiere_totp %}
+<div class="tarjeta"><h2>Protege tu cuenta</h2><p>Activa la verificación en dos pasos con una aplicación autenticadora.</p><a class="btn sec" href="/cuenta/2fa">Activar ahora</a></div>
+{% endif %}
 <div class="tarjeta">
   <h2>Módulo de acceso listo</h2>
   <p>Aquí aparecerán los próximos módulos: trabajadores, nómina, firma de lotes y recibos.</p>

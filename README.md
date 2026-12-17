@@ -16,7 +16,7 @@ Además del prototipo, el portal definitivo se está construyendo en `portal/`, 
 
 | Módulo | Estado | Documentación |
 | --- | --- | --- |
-| 1. Acceso: usuarios, contraseñas, código OTP, sesiones, roles, recuperación de clave | Listo, con 35 pruebas | [documentacion/MODULO_ACCESO.md](documentacion/MODULO_ACCESO.md) |
+| 1. Acceso: usuarios, Argon2id, dos pasos (autenticador o correo), ingreso por documento, sesiones, roles y permisos, operador de plataforma, API | Listo, con 66 pruebas | [MODULO_ACCESO.md](documentacion/MODULO_ACCESO.md) · [SEGURIDAD_AUTENTICACION.md](documentacion/SEGURIDAD_AUTENTICACION.md) |
 | 2. Trabajadores | Pendiente | |
 | 3. Nómina y recibos | Pendiente | |
 | 4. Firma con el PSC | Pendiente | |

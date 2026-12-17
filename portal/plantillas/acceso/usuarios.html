@@ -5,22 +5,28 @@
 <div class="encabezado"><div><h1>Usuarios</h1><p class="sub">Personas de {{ sesion.empresa.razon_social }} con acceso al portal.</p></div></div>
 <div class="tarjeta">
   <div class="tabla-env"><table>
-    <thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th>Último ingreso</th><th>Roles</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Nombre</th><th>Correo / documento</th><th>Estado</th><th>Último ingreso</th><th>Roles</th><th>Acciones</th></tr></thead>
     <tbody>
     {% for u in lista %}
     <tr>
       <td><b>{{ u.nombre }}</b>{% if u.es_yo %} <span class="peq">(tú)</span>{% endif %}</td>
-      <td>{{ u.correo }}</td>
+      <td>{% if u.correo %}{{ u.correo }}{% if not u.correo_verificado_en %} <span class="peq">(sin verificar)</span>{% endif %}<br>{% endif %}
+          {% if u.documento %}<span class="mono peq">{{ tipos.get(u.tipo_documento, '') }} {{ u.documento }}</span><br>{% endif %}
+          {% if u.totp_activado_en %}<span class="badge b-confirmado">2FA</span>{% endif %}</td>
       <td>{% if not u.activo %}<span class="badge b-anulado">Inactivo</span>{% elif u.bloqueado %}<span class="badge b-anulado">Bloqueado</span>{% elif u.debe_cambiar_clave %}<span class="badge b-notificado">Clave temporal</span>{% else %}<span class="badge b-confirmado">Activo</span>{% endif %}</td>
       <td class="peq">{{ u.ultimo_ingreso|fecha_hora or 'Nunca' }}</td>
       <td>
         <form method="post" action="/admin/usuarios/{{ u.id }}/roles" class="roles-form">{{ campo_csrf(csrf) }}
-          {% for k, v in roles.items() %}<label class="check"><input type="checkbox" name="roles" value="{{ k }}" {{ 'checked' if k in u.roles }}> {{ v }}</label>{% endfor %}
-          <button class="btn sec peq">Guardar</button>
+          {% for k, v in roles.items() %}<label class="check"><input type="checkbox" name="roles" value="{{ k }}" {{ 'checked' if k in u.roles }}{{ ' disabled' if k not in asignables or (u.administrativo and k not in asignables) }}> {{ v }}</label>{% endfor %}
+          {% if not (u.administrativo and 'superadmin' not in asignables and not u.es_yo) %}<button class="btn sec peq">Guardar</button>{% endif %}
         </form>
       </td>
       <td><div class="acciones">
         {% if u.bloqueado %}<form method="post" action="/admin/usuarios/{{ u.id }}/desbloquear">{{ campo_csrf(csrf) }}<button class="btn sec peq">Desbloquear</button></form>{% endif %}
+        {% if not u.es_yo %}
+        {% if u.totp_activado_en %}<form method="post" action="/admin/usuarios/{{ u.id }}/restablecer-2fa">{{ campo_csrf(csrf) }}<button class="btn sec peq" title="Si perdió el teléfono y sus códigos">Restablecer 2FA</button></form>{% endif %}
+        <form method="post" action="/admin/usuarios/{{ u.id }}/clave-temporal">{{ campo_csrf(csrf) }}<button class="btn sec peq">Clave temporal</button></form>
+        {% endif %}
         {% if not u.es_yo %}{% if u.activo %}<form method="post" action="/admin/usuarios/{{ u.id }}/desactivar">{{ campo_csrf(csrf) }}<button class="btn peligro peq">Desactivar</button></form>
         {% else %}<form method="post" action="/admin/usuarios/{{ u.id }}/activar">{{ campo_csrf(csrf) }}<button class="btn sec peq">Activar</button></form>{% endif %}{% endif %}
       </div></td>
@@ -31,13 +37,15 @@
 </div>
 <div class="tarjeta">
   <h2>Agregar usuario</h2>
-  <p class="sub">Recibirá un correo con una contraseña temporal que deberá cambiar en su primer ingreso.</p>
+  <p class="sub">Personal: correo obligatorio; recibirá una contraseña temporal. Trabajadores: número de documento obligatorio (con él inician sesión) y correo opcional; si no tiene correo, te mostraremos la contraseña temporal para que se la entregues.</p>
   <form method="post" action="/admin/usuarios">{{ campo_csrf(csrf) }}
     <div class="columnas">
       <div class="campo"><label for="nombre">Nombre y apellido</label><input id="nombre" type="text" name="nombre" required></div>
-      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" required maxlength="254"></div>
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" maxlength="254"></div>
+      <div class="campo"><label for="tipo_documento">Tipo de documento</label><select id="tipo_documento" name="tipo_documento"><option value="">—</option>{% for k, v in tipos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="documento">Nro. de documento</label><input id="documento" type="text" name="documento" maxlength="20" placeholder="6 a 15 letras o números"></div>
     </div>
-    <div class="campo"><label>Roles</label><div class="roles-form">{% for k, v in roles.items() %}<label class="check"><input type="checkbox" name="roles" value="{{ k }}"> {{ v }}</label>{% endfor %}</div></div>
+    <div class="campo"><label>Roles</label><div class="roles-form">{% for k, v in roles.items() if k in asignables %}<label class="check"><input type="checkbox" name="roles" value="{{ k }}"> {{ v }}</label>{% endfor %}</div></div>
     <button class="btn">Crear usuario</button>
   </form>
 </div>

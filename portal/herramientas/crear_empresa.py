@@ -20,13 +20,15 @@ from ..nucleo import configuracion
 
 
 def crear_empresa(rif: str, razon_social: str, nombre: str, correo: str, clave: str | None = None,
-                  roles: tuple[str, ...] = ("admin",), url_admin: str | None = None) -> dict:
+                  roles: tuple[str, ...] = ("superadmin", "admin"), url_admin: str | None = None) -> dict:
     """Crea la empresa y su administrador. Sin `clave`, genera una temporal y obliga a cambiarla."""
     rif = rif.strip().upper()
     if not re.fullmatch(r"[JGVEPC]-\d{8}-\d", rif):
         raise ValueError("RIF inválido. Formato: J-12345678-9")
     temporal = clave is None
     clave = clave or claves.clave_temporal()
+    if "admin" in roles and "superadmin" not in roles:   # el primer administrador de una empresa es su Superadministrador
+        roles = ("superadmin",) + tuple(roles)
     with psycopg.connect(url_admin or configuracion.BD_URL_ADMIN, row_factory=dict_row) as con:
         empresa = con.execute("INSERT INTO empresa (rif, razon_social) VALUES (%s, %s) RETURNING id",
                               (rif, razon_social.strip())).fetchone()["id"]

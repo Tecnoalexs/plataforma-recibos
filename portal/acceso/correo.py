@@ -17,7 +17,12 @@ log = logging.getLogger("correo")
 
 
 def enviar(con, destino: str, asunto: str, cuerpo: str) -> None:
-    """`con` es la conexión abierta: el correo de demostración se guarda en la misma transacción."""
+    """`con` es la conexión abierta: el correo de demostración se guarda en la misma transacción.
+
+    Sin destino (trabajador sin correo) no se envía nada: los avisos simplemente no aplican.
+    """
+    if not destino:
+        return
     if not configuracion.SMTP_SERVIDOR:
         con.execute("INSERT INTO correo_saliente (destino, asunto, cuerpo) VALUES (%s, %s, %s)",
                     (destino, asunto, cuerpo))
